@@ -1,0 +1,102 @@
+# Doxygen configuration for the Redis submodule.
+# Run from the root of the indexer repo, because all paths are relative to it:
+#   ./doxygen/build/bin/doxygen examples/redis.Doxyfile
+# Options not listed here keep doxygen's default.
+
+#--- Project -------------------------------------------------------------------
+PROJECT_NAME           = Redis
+PROJECT_NUMBER         = 8.12.2
+PROJECT_BRIEF          = "In-memory data structure server"
+OUTPUT_DIRECTORY       = index/doxygen/redis
+STRIP_FROM_PATH        = examples/redis
+OPTIMIZE_OUTPUT_FOR_C  = YES
+TYPEDEF_HIDES_STRUCT   = YES
+JAVADOC_AUTOBRIEF      = YES
+MARKDOWN_ID_STYLE      = GITHUB
+
+#--- Performance (0 = one thread per core) --------------------------------------
+NUM_PROC_THREADS       = 16
+DOT_NUM_THREADS        = 16
+LOOKUP_CACHE_SIZE      = 0
+
+#--- Input ---------------------------------------------------------------------
+INPUT                  = examples/redis/src examples/redis/README.md
+FILE_PATTERNS          = *.c *.cpp *.hpp *.h *.md
+RECURSIVE              = YES
+USE_MDFILE_AS_MAINPAGE = examples/redis/README.md
+
+# Redis documents its code with plain /* */ comments, which doxygen ignores.
+# These filters turn them into doc comments in memory; no file is modified.
+FILTER_PATTERNS        = "*.c=sed -E -e '1{/^\/\*/{s,^/\*+,/**,;:a;/\*\//!{N;ba};s,\*/,@file */,}}' -e '/^\/\* *[-=#*]{3,}/!s,^/\*( |$),/**\1,' -e 's,``([A-Z]),\1,g;s,\x27([a-z]+)`,\x27\1\x27,g'" \
+                         "*.h=sed -E -e '1{/^\/\*/{s,^/\*+,/**,;:a;/\*\//!{N;ba};s,\*/,@file */,}}' -e '/^\/\* *[-=#*]{3,}/!s,^([ \t]*)/\*( |$),\1/**\2,' -e 's,([;\,][ \t]*)/\* ,\1/**< ,' -e '/^#define /s,([^ \t][ \t]+)/\* ,\1/**< ,' -e 's,``([A-Z]),\1,g;s,\x27([a-z]+)`,\x27\1\x27,g'"
+
+#--- What to include ------------------------------------------------------------
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_PRIV_VIRTUAL   = YES
+EXTRACT_PACKAGE        = YES
+EXTRACT_ANON_NSPACES   = YES
+EXTRACT_LOCAL_CLASSES  = YES
+HIDE_IN_BODY_DOCS      = YES
+SHOW_ENUM_VALUES       = YES
+SEARCH_INCLUDES        = YES
+SKIP_FUNCTION_MACROS   = NO
+
+#--- Preprocessor ---------------------------------------------------------------
+MACRO_EXPANSION        = YES
+#EXPAND_ONLY_PREDEF     = YES
+INCLUDE_PATH           = examples/redis/src examples/redis/deps
+PREDEFINED             = "__attribute__(x)=" \
+                         "REDIS_NO_SANITIZE(x)=" \
+                         "REDIS_NO_SANITIZE_MSAN(x)=" \
+                         "REDIS_STATIC=static" \
+                         "__stored_key="
+
+#--- Source browser and cross-references ----------------------------------------
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = YES
+STRIP_CODE_COMMENTS    = NO
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+REFERENCES_LINK_SOURCE = YES
+
+#--- HTML site ------------------------------------------------------------------
+HTML_COLORSTYLE        = TOGGLE
+HTML_DYNAMIC_SECTIONS  = YES
+GENERATE_TREEVIEW      = YES
+FULL_SIDEBAR           = YES
+USE_MATHJAX            = YES
+MATHJAX_VERSION        = MathJax_3
+SEARCHENGINE           = YES
+SERVER_BASED_SEARCH    = NO
+
+#--- Graphs (needs graphviz) ----------------------------------------------------
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+UML_LOOK               = YES
+DOT_UML_DETAILS        = YES
+INCLUDE_GRAPH          = YES
+INCLUDED_BY_GRAPH      = YES
+GRAPHICAL_HIERARCHY    = YES
+DIRECTORY_GRAPH        = YES
+DIR_GRAPH_MAX_DEPTH    = 25
+DOT_GRAPH_MAX_NODES    = 100
+HIDE_UNDOC_RELATIONS   = NO
+TEMPLATE_RELATIONS     = YES
+
+#--- Machine-readable output ----------------------------------------------------
+#GENERATE_SQLITE3       = YES
+#GENERATE_XML           = YES
+#GENERATE_TAGFILE       = index/doxygen/redis/redis.tag
+GENERATE_LATEX         = NO
+
+#--- Messages -------------------------------------------------------------------
+QUIET                  = NO
+WARN_IF_UNDOCUMENTED   = NO
+WARN_LOGFILE           = index/doxygen/redis/warnings.log

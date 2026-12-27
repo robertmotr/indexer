@@ -1,0 +1,85 @@
+#--- Project -------------------------------------------------------------------
+PROJECT_NAME           = Example
+OUTPUT_DIRECTORY       = index/doxygen/example
+STRIP_FROM_PATH        = examples/redis
+OPTIMIZE_OUTPUT_FOR_C  = YES
+TYPEDEF_HIDES_STRUCT   = YES
+JAVADOC_AUTOBRIEF      = YES
+MARKDOWN_ID_STYLE      = GITHUB
+
+#--- Performance (0 = one thread per core) --------------------------------------
+NUM_PROC_THREADS       = 16
+DOT_NUM_THREADS        = 16
+LOOKUP_CACHE_SIZE      = 0
+
+#--- Input ---------------------------------------------------------------------
+INPUT                  = examples/example_project
+FILE_PATTERNS          = *.c *.cpp *.hpp *.h *.md
+RECURSIVE              = YES
+
+#--- What to include ------------------------------------------------------------
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_PRIV_VIRTUAL   = YES
+EXTRACT_PACKAGE        = YES
+EXTRACT_ANON_NSPACES   = YES
+EXTRACT_LOCAL_CLASSES  = YES
+HIDE_IN_BODY_DOCS      = YES
+SHOW_ENUM_VALUES       = YES
+SEARCH_INCLUDES        = YES
+SKIP_FUNCTION_MACROS   = NO
+
+#--- Preprocessor ---------------------------------------------------------------
+MACRO_EXPANSION        = YES
+#EXPAND_ONLY_PREDEF     = YES
+INCLUDE_PATH           = examples/example_project
+
+#--- Source browser and cross-references ----------------------------------------
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = YES
+STRIP_CODE_COMMENTS    = NO
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+REFERENCES_LINK_SOURCE = YES
+
+#--- HTML site ------------------------------------------------------------------
+HTML_COLORSTYLE        = TOGGLE
+HTML_DYNAMIC_SECTIONS  = YES
+GENERATE_TREEVIEW      = YES
+FULL_SIDEBAR           = YES
+USE_MATHJAX            = YES
+MATHJAX_VERSION        = MathJax_3
+SEARCHENGINE           = YES
+SERVER_BASED_SEARCH    = NO
+
+#--- Graphs (needs graphviz) ----------------------------------------------------
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+UML_LOOK               = YES
+DOT_UML_DETAILS        = YES
+INCLUDE_GRAPH          = YES
+INCLUDED_BY_GRAPH      = YES
+GRAPHICAL_HIERARCHY    = YES
+DIRECTORY_GRAPH        = YES
+DIR_GRAPH_MAX_DEPTH    = 25
+DOT_GRAPH_MAX_NODES    = 10000
+HIDE_UNDOC_RELATIONS   = NO
+TEMPLATE_RELATIONS     = YES
+DIR_GRAPH_MAX_DEPTH    = 25
+
+#--- Machine-readable output ----------------------------------------------------
+#GENERATE_SQLITE3       = YES
+#GENERATE_XML           = YES
+#GENERATE_TAGFILE       = index/doxygen/example.tag
+GENERATE_LATEX         = NO
+
+#--- Messages -------------------------------------------------------------------
+QUIET                  = NO
+WARN_IF_UNDOCUMENTED   = NO
+WARN_LOGFILE           = index/doxygen/example/warnings.log

@@ -6,3 +6,8 @@
 [submodule "doxygen"]
 	path = doxygen
 	url = https://github.com/doxygen/doxygen
+[submodule "examples/redis"]
+	path = examples/redis
+	url = https://github.com/redis/redis.git
+	shallow = true
+	ignore = untracked

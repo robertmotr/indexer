@@ -1,0 +1,11 @@
+{% macro badge(kind) -%}
+<span class="badge k-{{ kind|replace(' ', '-') }}">{{ kind }}</span>
+{%- endmacro %}
+
+{% macro symlink(s) -%}
+{{ badge(s.kind) }} <a href="/sym/{{ s.id }}">{{ s.qname }}</a>
+{%- endmacro %}
+
+{% macro loclink(l) -%}
+<a href="/src/{{ l.path }}#L{{ l.line }}">{{ l.path }}:{{ l.line }}</a>
+{%- endmacro %}

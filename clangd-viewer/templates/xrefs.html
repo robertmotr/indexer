@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}xrefs {{ dir }} {{ s.qname }}{% endblock %}
+{% block body %}
+<h1>{{ badge(s.kind) }} Xrefs {{ dir }} <a href="/sym/{{ s.id }}">{{ s.qname }}</a></h1>
+
+<p class="xrefs-controls">
+  Direction:
+  {% for d in ("to", "from") %}
+    {% if d == dir %}<b>{{ d }}</b>{% else %}<a href="?dir={{ d }}&depth={{ depth }}">{{ d }}</a>{% endif %}
+  {% endfor %}
+  · Depth:
+  {% for n in range(1, 7) %}
+    {% if n == depth %}<b>{{ n }}</b>{% else %}<a href="?dir={{ dir }}&depth={{ n }}">{{ n }}</a>{% endif %}
+  {% endfor %}
+</p>
+<p class="muted">
+  {% if dir == "to" %}Everything that mentions this symbol (calls, reads,
+  writes, type uses), then everything that mentions those.{% else %}Everything
+  this symbol mentions, then everything those mention. Built from the startup
+  cache, so only symbols in it appear.{% endif %}
+  Edge labels count references. Border colour: <span class="sym func">function</span>,
+  <span class="sym type">type</span>, <span class="sym other">data</span>.
+</p>
+
+{% if capped %}<p><b>Stopped at {{ max_nodes }} nodes.</b> Some references are left out.</p>{% endif %}
+{% if graph %}
+<pre class="mermaid">{{ graph }}</pre>
+{% else %}
+<p class="muted">No cross-references {{ dir }} this symbol.</p>
+{% endif %}
+{% endblock %}

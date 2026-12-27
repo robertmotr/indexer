@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}clangd viewer{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">clangd viewer</a>
+    <form class="search" action="/search" autocomplete="off">
+      <input id="q" name="q" placeholder="Search symbols…" value="{{ q or '' }}">
+      <ul id="suggestions" hidden></ul>
+    </form>
+  </header>
+  <main>{% block body %}{% endblock %}</main>
+  <footer>
+    <div>Server: __SERVER_MS__ ms = handler {{ '%.1f'|format(handler_ms) }} ms
+      ({{ calls|length }} index RPCs, {{ '%.1f'|format(total_ms) }} ms)
+      + template __RENDER_MS__ ms</div>
+    <div id="browser-timing">Browser: measuring…</div>
+    <details><summary>details</summary>
+      {% if phases %}
+      <table class="timing">
+        <tr><th>server step</th><th>ms</th><th>RPCs</th><th>RPC ms</th>
+            <th>Python ms</th><th>size</th></tr>
+        {% for name, ms, n, rpc_ms, note in phases %}
+        <tr><td>{{ name }}</td><td>{{ '%.1f'|format(ms) }}</td><td>{{ n }}</td>
+            <td>{{ '%.1f'|format(rpc_ms) }}</td><td>{{ '%.1f'|format(ms - rpc_ms) }}</td>
+            <td>{{ note }}</td></tr>
+        {% endfor %}
+        {% set other = handler_ms - phases|sum(attribute=1) %}
+        <tr class="muted"><td>(everything else)</td><td>{{ '%.1f'|format(other) }}</td>
+            <td colspan="4"></td></tr>
+      </table>
+      {% endif %}
+      <table class="timing" id="graph-timing" hidden>
+        <tr><th>browser step</th><th>ms</th></tr>
+      </table>
+      {% if calls %}
+      <ul>{% for method, ms, n in calls %}
+        <li>{{ method }}: {{ '%.1f'|format(ms) }} ms, {{ n }} results</li>
+      {% endfor %}</ul>
+      {% endif %}
+    </details>
+  </footer>
+  <script src="/static/search.js"></script>
+  <script type="module">
+    const ms = (x) => `${x.toFixed(1)} ms`;
+    const graphs = [...document.querySelectorAll("pre.mermaid")];
+    const steps = [];
+    let graphMs = 0;
+    // KNOWN LAG (not fixed): graphs are drawn here, in the browser, after the
+    // page has arrived and Mermaid has been fetched from the CDN. Until then
+    // each <pre class="mermaid"> holds raw graph text, which is the visible
+    // "waiting to render" gap. Pre-rendering SVG on the server (mermaid-cli,
+    // or Graphviz) or vendoring Mermaid locally would close it.
+    if (graphs.length) {
+      // Only pages with graphs pay for Mermaid. The first load is a network
+      // fetch; after that the browser cache makes it nearly free.
+      let t = performance.now();
+      const { default: mermaid } = await import(
+        "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
+      steps.push(["load Mermaid", performance.now() - t]);
+      const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+      // "loose" lets graph nodes be clickable links to doc pages.
+      mermaid.initialize({ startOnLoad: false, securityLevel: "loose",
+                           theme: dark ? "dark" : "default" });
+      for (const el of graphs) {
+        t = performance.now();
+        await mermaid.run({ nodes: [el] });
+        const took = performance.now() - t;
+        graphMs += took;
+        steps.push([`render ${el.previousElementSibling?.textContent ?? "graph"}`, took]);
+      }
+    }
+    if (document.readyState !== "complete")
+      await new Promise((r) => addEventListener("load", r, { once: true }));
+    await new Promise((r) => setTimeout(r));  // let loadEventEnd get set
+    const nav = performance.getEntriesByType("navigation")[0];
+    const parts = [`first byte ${ms(nav.responseStart)}`,
+                   `HTML parsed ${ms(nav.domContentLoadedEventEnd)}`,
+                   `load event ${ms(nav.loadEventEnd)}`];
+    if (graphs.length)
+      parts.push(`graphs rendered ${ms(graphMs)}, all done at ${ms(performance.now())}`);
+    document.getElementById("browser-timing").textContent =
+      "Browser (from click): " + parts.join(", ");
+    const table = document.getElementById("graph-timing");
+    for (const [name, took] of steps) {
+      const row = table.insertRow();
+      row.insertCell().textContent = name;
+      row.insertCell().textContent = took.toFixed(1);
+    }
+    table.hidden = steps.length === 0;
+  </script>
+</body>
+</html>

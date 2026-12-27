@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, symlink, loclink %}
+{% block title %}{{ s.qname }}{% endblock %}
+{% block body %}
+<h1>{{ badge(s.kind) }} {{ s.qname }}</h1>
+
+{% if s.signature or s.return_type or s.type %}
+<pre class="signature">{% if s.return_type %}{{ s.return_type }} {% endif %}{{ s.name }}{{ s.signature }}{% if s.type and not s.signature %} : {{ s.type }}{% endif %}</pre>
+{% endif %}
+
+<p class="locations">
+  {% if s.decl %}Declared in {{ loclink(s.decl) }}{% endif %}
+  {% if s.def and s.def != s.decl %} · Defined in {{ loclink(s.def) }}{% endif %}
+  {% set target = s.def or s.decl %}
+  {% if target %}<a class="button" href="/src/{{ target.path }}#L{{ target.line }}">View in source</a>{% endif %}
+  <a class="button" href="/xrefs/{{ s.id }}?dir=to">Xrefs to</a>
+  <a class="button" href="/xrefs/{{ s.id }}?dir=from">Xrefs from</a>
+</p>
+
+<section class="doc">
+  {% if desc %}<p>{{ desc }}</p>{% else %}<p class="muted">No documentation.</p>{% endif %}
+  {% if params %}
+  <h3>Parameters</h3>
+  <dl>{% for name, text in params %}<dt>{{ name }}</dt><dd>{{ text }}</dd>{% endfor %}</dl>
+  {% endif %}
+  {% if returns %}<h3>Returns</h3><p>{{ returns }}</p>{% endif %}
+</section>
+
+{% if overrides %}
+<h2>Overrides</h2>
+<ul>{% for o in overrides %}<li>{{ symlink(o) }}</li>{% endfor %}</ul>
+{% endif %}
+{% if overridden_by %}
+<h2>Overridden by</h2>
+<ul>{% for o in overridden_by %}<li>{{ symlink(o) }}</li>{% endfor %}</ul>
+{% endif %}
+
+{% if members %}
+<h2>Members</h2>
+<ul>{% for m in members %}<li>{{ symlink(m) }}</li>{% endfor %}</ul>
+{% endif %}
+
+{% if inheritance %}
+<h2>Inheritance graph</h2>
+<pre class="mermaid">{{ inheritance }}</pre>
+{% endif %}
+{% if class_diagram %}
+<h2>Class diagram</h2>
+<pre class="mermaid">{{ class_diagram }}</pre>
+{% endif %}
+{% if callers_graph %}
+<h2>Called by</h2>
+<pre class="mermaid">{{ callers_graph }}</pre>
+{% endif %}
+{% if callees_graph %}
+<h2>Calls</h2>
+<pre class="mermaid">{{ callees_graph }}</pre>
+{% endif %}
+
+<h2>Referenced in ({{ refs|length }})</h2>
+{% if refs %}
+<table class="refs">
+  {% for r in refs %}
+  <tr>
+    <td>{{ loclink(r.loc) }}</td>
+    <td>{% if r.in %}<a href="/sym/{{ r.in.id }}">{{ r.in.qname }}</a>{% endif %}</td>
+    <td><code>{{ r.text }}</code></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">No references.</p>
+{% endif %}
+{% endblock %}
